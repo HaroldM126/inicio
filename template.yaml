@@ -1,0 +1,145 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Taller Coworking - Arquitectura Serverless Event-Driven (LAB 6 & LAB 7)
+  Migracion de catalog-service a AWS Lambda, publicacion de eventos en EventBridge,
+  enrutamiento a SQS y consumo con consumer Lambda.
+
+Globals:
+  Function:
+    Timeout: 15
+    MemorySize: 128
+    Runtime: python3.11
+    Architectures:
+      - x86_64
+
+Parameters:
+  OrdersServiceUrl:
+    Type: String
+    Default: ""
+    Description: "URL opcional del orders-service (ej. http://mi-ip:8002) para reenviar los eventos procesados"
+
+Resources:
+  # 1. EventBridge Custom Event Bus
+  CoworkingEventBus:
+    Type: AWS::Events::EventBus
+    Properties:
+      Name: coworking-events-bus
+
+  # 2. SQS Queue para catalog-events
+  CatalogEventsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: catalog-events-queue
+      MessageRetentionPeriod: 86400
+
+  # 3. Permiso para que EventBridge pueda enviar mensajes a la cola SQS
+  CatalogEventsQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref CatalogEventsQueue
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowEventBridgeToSendMessages
+            Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sqs:SendMessage
+            Resource: !GetAtt CatalogEventsQueue.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !GetAtt SpaceChangedRule.Arn
+
+  # 4. Regla de EventBridge para filtrar eventos SpaceChanged
+  SpaceChangedRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: space-changed-rule
+      EventBusName: !Ref CoworkingEventBus
+      EventPattern:
+        source:
+          - "catalog.service"
+        detail-type:
+          - "SpaceChanged"
+      State: ENABLED
+      Targets:
+        - Id: CatalogEventsSqsTarget
+          Arn: !GetAtt CatalogEventsQueue.Arn
+
+  # 5. LAB 6: Lambda catalog-service integrada con API Gateway
+  CatalogFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambda-catalog/
+      Handler: handler.lambda_handler
+      Description: "Servicio de catalogo Serverless que emite eventos a EventBridge al cambiar disponibilidad"
+      Environment:
+        Variables:
+          EVENT_BUS_NAME: !Ref CoworkingEventBus
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CoworkingEventBus.Arn
+      Events:
+        GetHealth:
+          Type: Api
+          Properties:
+            Path: /health
+            Method: GET
+        GetSpaces:
+          Type: Api
+          Properties:
+            Path: /spaces
+            Method: GET
+        GetSpaceById:
+          Type: Api
+          Properties:
+            Path: /spaces/{space_id}
+            Method: GET
+        UpdateSpaceAvailability:
+          Type: Api
+          Properties:
+            Path: /spaces/{space_id}/availability
+            Method: ANY
+
+  # 6. LAB 7: Consumer Lambda que recibe eventos de SQS
+  ConsumerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambda-consumer/
+      Handler: handler.lambda_handler
+      Description: "Consumer Lambda que procesa eventos desde SQS y notifica a orders-service"
+      Environment:
+        Variables:
+          ORDERS_SERVICE_URL: !Ref OrdersServiceUrl
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt CatalogEventsQueue.Arn
+            BatchSize: 10
+
+Outputs:
+  CatalogApiUrl:
+    Description: "URL base de API Gateway para catalog-service"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod"
+
+  SpacesEndpoint:
+    Description: "Endpoint publico de espacios"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/spaces"
+
+  EventBusArn:
+    Description: "ARN del bus EventBridge creado"
+    Value: !GetAtt CoworkingEventBus.Arn
+
+  QueueUrl:
+    Description: "URL de la cola SQS catalog-events"
+    Value: !Ref CatalogEventsQueue
+
+  QueueArn:
+    Description: "ARN de la cola SQS catalog-events"
+    Value: !GetAtt CatalogEventsQueue.Arn

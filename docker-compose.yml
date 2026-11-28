@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  catalog-service:
+    build:
+      context: ./catalog-service
+      dockerfile: Dockerfile
+    container_name: catalog-service
+    ports:
+      - "8001:8001"
+    networks:
+      - coworking-network
+
+  orders-service:
+    build:
+      context: ./orders-service
+      dockerfile: Dockerfile
+    container_name: orders-service
+    ports:
+      - "8002:8002"
+    environment:
+      - CATALOG_SERVICE_URL=http://catalog-service:8001
+      - ANALYTICS_SERVICE_URL=http://analytics-service:8003
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/orders_db}
+    depends_on:
+      - catalog-service
+      - analytics-service
+    networks:
+      - coworking-network
+
+  analytics-service:
+    build:
+      context: ./analytics-service
+      dockerfile: Dockerfile
+    container_name: analytics-service
+    ports:
+      - "8003:8003"
+    environment:
+      - MONGO_URI=${MONGO_URI:-mongodb://mongo:27017}
+      - MONGO_DB_NAME=${MONGO_DB_NAME:-coworking_analytics}
+    networks:
+      - coworking-network
+
+  # Contenedores de soporte para ejecución local (fallback si no se usan AWS RDS o Atlas en la nube)
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=orders_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - coworking-network
+
+  mongo:
+    image: mongo:6-jammy
+    container_name: mongo-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - coworking-network
+
+volumes:
+  postgres_data:
+  mongo_data:
+
+networks:
+  coworking-network:
+    name: coworking_coworking-network
+    driver: bridge

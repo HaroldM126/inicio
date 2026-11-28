@@ -261,3 +261,11 @@ El estado correcto del proyecto es:
 Los avisos locales relacionados con `.pytest_cache` no representan un fallo
 del codigo ni del workflow; son advertencias de permisos de la cache local de
 pytest.
+
+
+# Archivos a cambiar
+
+# Cambiar Catalog-service/main.py
+"price_per_hour": 25.0
+# Por:
+"hourly_rate": 25.0
