@@ -1,12 +1,12 @@
 # Scrum + TBD Playbook: Guía Operativa del Equipo
-**Proyecto:** miweb (Calculadora / API de Servicios)  
-**Versión:** 1.0 - Adaptación a Trunk-Based Development y Continuous Deployment  
+**Proyecto:** miweb (Calculadora / API de Servicios Financieros)  
+**Versión:** 2.0 - Consolidación Taller 1 (Principios y Roles) y Taller 4 (Backlog, DoR y Planificación de Sprints)  
 **Facilitador / Autor:** Harold M  
 
 ---
 
 ## 1. Principios Acordados (Las 5 Reglas del Equipo)
-1. **La rama `main` es sagrada y siempre releasable:** El código en `main` debe compilar, superar las pruebas automatizadas y estar listo para producción en todo momento.
+1. **La rama `main` es sagrada y siempre releasable:** El código en `main` debe compilar, superar las pruebas automatizadas y estar listo para desplegar a producción en cualquier instante.
 2. **Ramas efímeras (Short-lived branches):** Ninguna rama de feature puede vivir más de 24 horas sin integrarse a `main`. Si una tarea toma más tiempo, debe dividirse en sub-tareas más pequeñas.
 3. **Lotes pequeños (Small Batches):** Favorecemos Pull Requests pequeños (menos de 200–300 líneas de código). Son más fáciles de revisar, no generan conflictos y reducen el riesgo.
 4. **Desacoplar Despliegue de Lanzamiento:** Desplegar a producción es un proceso técnico continuo y automatizado; liberar la funcionalidad al usuario final es una decisión de negocio mediante **Feature Toggles (Feature Flags)**.
@@ -36,14 +36,23 @@
 ## 3. Reglas de Oro de Integración a Main
 * **Branch Protection:** La rama `main` está protegida en GitHub. Requiere al menos 1 revisión aprobada y que todos los checks de CI (`ruff` y `pytest`) estén en verde.
 * **Tiempo de revisión:** Un PR debe ser revisado en un máximo de 2 a 4 horas laborales tras ser solicitado.
-* **Límite de tamaño:** Máximo 300 líneas de cambio por PR (excluyendo migraciones o autogenerados).
+* **Límite de tamaño:** Máximo 300 líneas de cambio por PR (excluyendo migraciones o archivos autogenerados).
 * **Feature Flag obligatorio:** Todo código que represente trabajo en progreso (WIP) o funciones incompletas debe entrar a `main` protegido por un Feature Toggle apagado por defecto.
 * **Regla de los 10 minutos:** Si un cambio en `main` genera fallas en producción o en el CI, el equipo tiene 10 minutos para corregirlo; si no, se ejecuta un `git revert` inmediato.
 
 ---
 
-## 4. Definition of Done (DoD) Preliminar
+## 4. Definition of Ready (DoR) - Criterios para Entrar al Sprint
+Una historia de usuario o incremento **NO puede ingresar al Sprint Backlog** si no cumple con:
+- [ ] **Sliceada para $\le 1$ día:** El ítem está descompuesto para que un desarrollador pueda codificarlo, testearlo e integrarlo a `main` en menos de 24 horas.
+- [ ] **Acceptance Criteria verificables en producción:** Se especifica cómo se comprobará la funcionalidad una vez desplegada (vía tests, logs o pruebas internas).
+- [ ] **Feature Toggle definido:** Se establece si requiere toggle y se define su nombre técnico (ej: `feat_export_pdf`) con estado inicial en `OFF`.
+- [ ] **Sin dependencias bloqueantes externas:** No depende de servicios, accesos o contratos externos pendientes de entrega.
+- [ ] **Estrategia de validación acordada:** El equipo entiende qué pruebas automáticas mínimas (unitarias o integración) acompañarán el Pull Request.
 
+---
+
+## 5. Definition of Done (DoD) - Criterios de Finalización
 Una historia o tarea se considera **DONE (Terminada)** únicamente cuando satisface:
 
 ### Criterios Técnicos
@@ -61,12 +70,37 @@ Una historia o tarea se considera **DONE (Terminada)** únicamente cuando satisf
 
 ---
 
-## 5. Adaptación de Artefactos y Ceremonias
+## 6. Planificación de Sprint Orientada a Flujo (TBD)
+
+### Ordenamiento del Sprint Backlog
+1. **Priorización tridimensional:** Los ítems se ordenan combinando **Valor de Negocio + Riesgo Técnico + Dependencias de Integración**.
+2. **Regla de oro del primer día:** El primer ítem del Sprint Backlog debe poder integrarse a `main` **el Día 1 o 2 del Sprint** para destrabar el flujo temprano.
+3. **Distribución por horizontes diarios:**
+   * **Día 1 - 2:** Integraciones inmediatas de lógica base y esquemas de datos.
+   * **Día 3 - 4:** Interfaces, endpoints y habilitación para usuarios beta con Feature Flag.
+   * **Día 5+:** Telemetría, estabilización, pruebas de carga y rollout progresivo.
+4. **Capacidad realista del equipo:** Se reserva un **30% de la capacidad** del sprint para absorber tiempos de code review, ejecuciones de CI y posibles interrupciones del pipeline (*Stop the Line*).
+
+### Ejemplo de Sprint Goal Orientado a TBD
+> *"Al final del sprint los usuarios podrán realizar y consultar proyecciones de interés compuesto y exportar sus datos básicos, aunque la generación avanzada en PDF y el cobro sigan detrás de un Feature Toggle."*
+
+---
+
+## 7. Técnicas de Sliceado Vertical Consensuadas
+Cuando una historia excede el tamaño de 1 día de trabajo, el equipo aplica una de estas 4 técnicas:
+1. **Slice por operación (CRUD):** Separar creación, consulta, edición y borrado en entregas independientes.
+2. **Slice por regla de negocio:** Implementar primero el caso base o simplificado y luego añadir validaciones complejas en incrementos posteriores.
+3. **Slice por experiencia de usuario (Camino feliz primero):** Desplegar primero el flujo principal sin excepciones sofisticadas; luego agregar manejo de casos borde.
+4. **Slice por Feature Toggle (Esqueleto + Comportamiento):** Subir primero el contrato de API/modelo inactivo y luego conectar la UI gradualmente detrás del flag.
+
+---
+
+## 8. Adaptación de Artefactos y Ceremonias
 
 | Ceremonia / Artefacto | Versión Tradicional | Adaptación TBD + CD |
 | :--- | :--- | :--- |
 | **Product Backlog** | Historias de usuario grandes de 1 a 2 semanas. | Historias rebanadas (*vertical slices*) con estrategia de Feature Flag y criterios validables en producción. |
-| **Sprint Backlog** | Lista estática de tareas comprometidas para el sprint. | Flujo continuo de micro-tareas orientadas a integrarse a `main` el mismo día. |
+| **Sprint Backlog** | Lista estática de tareas comprometidas para el sprint. | Flujo continuo de micro-tareas orientadas a integrarse a `main` diariamente (Día 1-2, Día 3-4, Día 5+). |
 | **Incremento** | Paquete de software entregado al final de las 2 semanas. | **Cualquier commit en `main` que pase CI** es un incremento potencialmente puesto en producción. |
 | **Daily Scrum** | "¿Qué hice ayer? ¿Qué haré hoy? ¿Qué me bloquea?" | **"¿Qué voy a integrar hoy a main y qué necesito para que sea seguro?"** |
 | **Sprint Review** | Demostración en local o staging con datos simulados. | Demostración en producción real activando Feature Toggles ante los interesados y mostrando telemetría real. |
@@ -74,17 +108,7 @@ Una historia o tarea se considera **DONE (Terminada)** únicamente cuando satisf
 
 ---
 
-## 6. Caso Práctico de Story Slicing (Calculadora / API)
-
-* **Historia General:** *"Como usuario, quiero calcular el interés compuesto de mis inversiones para proyectar mis ganancias a futuro."*
-* **Slices para Trunk-Based Development:**
-  1. **Slice 1 (Lógica de Negocio en Backend):** Crear la función matemática de interés compuesto y sus pruebas en `src/test.py`. Mergeado a `main` el día 1, cubierto bajo flag `FEATURE_INTERES_COMPUESTO=false`.
-  2. **Slice 2 (Exposición de Interfaz / Endpoint):** Conectar la función al CLI o endpoint REST. Desplegado a `main` el día 2; activado solo para el equipo de desarrollo y QA en producción vía ConfigCat.
-  3. **Slice 3 (Liberación y Telemetría):** Agregar métricas de cálculo y activar el Feature Flag al 100% de los usuarios. Retirar el Feature Toggle del código (limpieza técnica).
-
----
-
-## 7. Decisiones Pendientes y Hoja de Ruta Tecnológica
-* **Herramienta de Feature Flags:** Implementar **ConfigCat** (plan gratuito) o un gestor liviano por variables de entorno para controlar la visibilidad de nuevas operaciones.
-* **Continuous Deployment (CD):** Completar el paso final del pipeline `ci.yaml`: no solo generar la imagen Docker en GHCR, sino gatillar el despliegue automático a un servidor (Render, Railway, AWS o Kubernetes).
-* **Métricas DORA:** Configurar la medición de *Deployment Frequency* y *Lead Time for Changes* utilizando GitHub Insights o herramientas como Apache DevLake.
+## 9. Acciones Concretas para el Próximo Sprint
+1. **Filtro estricto de DoR:** Ninguna historia entra al Sprint Planning si requiere más de 1 día de trabajo para mergearse a `main`.
+2. **Sprint Goal dual:** Redactar el objetivo del sprint declarando explícitamente qué funcionalidad será pública y qué quedará oculta tras un Feature Flag.
+3. **Gestión de Toggles con ConfigCat:** Implementar el SDK de ConfigCat en el proyecto para encender/apagar funciones en producción sin necesidad de redeploy.
