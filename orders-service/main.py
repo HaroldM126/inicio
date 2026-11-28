@@ -8,7 +8,7 @@ import httpx
 from datetime import datetime
 
 from database import get_db, SessionLocal, Order, User, OrderStatus, test_connection, init_db
-from auth import router as auth_router, get_current_user, require_role, UserInDB, seed_demo_users
+from auth import router as auth_router, get_current_user, require_role, seed_demo_users
 from middleware import (
     rate_limit_middleware, 
     rate_limiter, 

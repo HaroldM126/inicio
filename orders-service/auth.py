@@ -5,14 +5,14 @@ Taller 4 - LAB 10: Autenticación JWT + RBAC
 """
 
 from datetime import datetime, timedelta, timezone
-from typing import Optional, Dict, Any, Callable
+from typing import Optional, Dict
 import os
 import logging
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 # Importación de dependencias del proyecto (base de datos y modelo de usuario)

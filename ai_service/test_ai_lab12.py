@@ -15,8 +15,8 @@ from fastapi.testclient import TestClient
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT_DIR)
 
-import ai_service.openai_client as openai_client_mod
-from ai_service.main import app
+import ai_service.openai_client as openai_client_mod  # noqa: E402
+from ai_service.main import app  # noqa: E402
 
 client = TestClient(app)
 

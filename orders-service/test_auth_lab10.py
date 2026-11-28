@@ -20,8 +20,7 @@ from auth import (
     verify_password, 
     create_access_token, 
     SECRET_KEY, 
-    ALGORITHM,
-    ACCESS_TOKEN_EXPIRE_MINUTES
+    ALGORITHM
 )
 
 client = TestClient(app)

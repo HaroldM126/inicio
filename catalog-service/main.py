@@ -1,6 +1,5 @@
 from fastapi import FastAPI, HTTPException 
 from pydantic import BaseModel
-from typing import List, Optional
 
 app = FastAPI(title="Coworking Catalog Service", version="1.0.0")
 
