@@ -2,6 +2,8 @@
 
 Este repositorio contiene la implementación completa del taller de microservicios distribuidos con **FastAPI**, **Docker**, **Docker Compose** y experimentos de **Chaos Engineering**.
 
+El [Taller 6 de Scrum, TBD y liberación segura](docs/taller-6.md) usa la calculadora de `src/` como servicio de demostración en Render. El [Playbook](SCRUM_TBD_PLAYBOOK.md) contiene los formatos de las ceremonias y la política de liberación.
+
 ---
 
 ## 🏛️ Arquitectura del Sistema

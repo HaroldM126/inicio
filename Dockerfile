@@ -1,10 +1,10 @@
-FROM python:3.13-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
-COPY src/requirements.txt ./requirements.txt
+COPY src/requirements-web.txt ./requirements.txt
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
-COPY src/ ./
+COPY src/main.py src/web.py ./
 
-CMD ["python", "-m", "pytest", "test.py"]
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-10000} --access-logfile - --access-logformat '%(m)s %(U)s %(s)s %(D)s' web:application"]
