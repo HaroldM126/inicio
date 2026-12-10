@@ -36,7 +36,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pytest src/test.py
+          pytest src/test.py src/test_release.py
 
   build_and_push:
     needs: test

@@ -1,0 +1,2 @@
+configcat-client>=9,<10
+gunicorn>=23,<26

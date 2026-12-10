@@ -1,6 +1,6 @@
 # Scrum + TBD Playbook: Guía Operativa del Equipo
 **Proyecto:** miweb (Calculadora / API de Servicios Financieros)  
-**Versión:** 2.0 - Consolidación Taller 1 (Principios y Roles) y Taller 4 (Backlog, DoR y Planificación de Sprints)  
+**Versión:** 3.0 (propuesta para validar en el Taller 6)<br>
 **Facilitador / Autor:** Harold M  
 
 ---
@@ -111,4 +111,29 @@ Cuando una historia excede el tamaño de 1 día de trabajo, el equipo aplica una
 ## 9. Acciones Concretas para el Próximo Sprint
 1. **Filtro estricto de DoR:** Ninguna historia entra al Sprint Planning si requiere más de 1 día de trabajo para mergearse a `main`.
 2. **Sprint Goal dual:** Redactar el objetivo del sprint declarando explícitamente qué funcionalidad será pública y qué quedará oculta tras un Feature Flag.
-3. **Gestión de Toggles con ConfigCat:** Implementar el SDK de ConfigCat en el proyecto para encender/apagar funciones en producción sin necesidad de redeploy.
+3. **Gestión de Toggles con ConfigCat:** Validar el toggle de multiplicación en el entorno de Render y asignar responsable y fecha de retiro.
+
+## 10. Formato de Sprint Review
+
+El equipo elige dos o tres incrementos integrados a `main`. El PO facilita el feedback, un desarrollador demuestra cada incremento en Render y los observadores registran cambios al formato. Dedicar un máximo de cinco minutos por incremento.
+
+1. Describir el problema de usuario y el valor esperado.
+2. Indicar quién tiene acceso y cuál es el estado del toggle.
+3. Demostrar el incremento en Render. Si aplica, comprobar ON y OFF con usuarios de prueba.
+4. Mostrar una métrica o evidencia disponible y preguntar al stakeholder si el resultado genera el valor esperado.
+5. Registrar feedback, decisiones y próximos ítems en GitHub Projects.
+
+## 11. Formato de Sprint Retrospective
+
+Antes de la sesión, reunir ejecuciones fallidas del CI, duración promedio de los despliegues y rollbacks. Revisar integraciones diarias a `main`, ramas de más de 24 horas y uso o deuda de toggles. Medir el lead time desde el comienzo del trabajo hasta producción y preguntar si el incremento llegó a los usuarios. Registrar las métricas sin datos como pendientes.
+
+En Miro, usar cuatro columnas: qué funcionó, qué generó fricción, qué rompió el flujo o generó miedo y acciones de mejora. Revisar qué impidió integrar a diario, cómo influyó el auto-deploy en la confianza, cuándo ayudaron los toggles y si se respetó el DoD. Elegir hasta tres acciones con responsable, fecha y criterio de cierre. Verificar su progreso en la siguiente retro.
+
+## 12. Política de liberación segura
+
+1. Integrar con el toggle apagado por defecto. Identificar responsable, criterio de éxito, criterio de reversión y fecha de retiro del toggle.
+2. Validar el despliegue y comenzar con una cohorte interna. Si pasa la verificación, ampliar a un porcentaje acordado y finalmente al 100 % si se cumplen los criterios de avance.
+3. Medir disponibilidad, errores e indicador de valor acordado durante 24 a 48 horas. Registrar resultados y la decisión de avanzar, mantener o revertir.
+4. Ante el criterio de reversión, apagar el toggle y verificar la recuperación. Si persiste una falla del despliegue, revertir el despliegue y registrar el incidente.
+
+El [guion y registro del Taller 6](docs/taller-6.md) recoge la práctica y el checklist de Fase 1.

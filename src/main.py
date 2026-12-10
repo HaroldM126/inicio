@@ -4,3 +4,6 @@ class calculator:
 
     def resta(self, a: int, b: int) -> int:
         return a - b
+
+    def multiply(self, a: int, b: int) -> int:
+        return a * b

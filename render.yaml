@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: inicio-calculator
+    runtime: docker
+    branch: main
+    plan: free
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    envVars:
+      - key: CONFIGCAT_SDK_KEY
+        sync: false
