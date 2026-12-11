@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f1b">
+  <title>Calculadora · Sprint Review</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      --ink: #152720;
+      --muted: #4d6258;
+      --line: #d8e2dc;
+      --green: #0f6a4b;
+      --paper: #f1f5f1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    .shell { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
+    header { color: #f6fcf8; background: #101f1b; padding: 38px 0 40px; }
+    header .shell { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+    .context { display: block; color: #addec7; font-size: .85rem; font-weight: 650; }
+    h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.065em; margin: 4px 0 8px; line-height: 1; }
+    h2 { font-size: 1.4rem; margin: 0 0 8px; letter-spacing: -.025em; }
+    p { margin: 0; line-height: 1.55; }
+    header p { color: #d4e6dd; }
+    #health { white-space: nowrap; font-size: .85rem; padding: 8px 12px; border: 1px solid #507566; border-radius: 999px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-block: 26px 38px; align-items: start; }
+    article { background: white; border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 3vw, 28px); }
+    .muted { color: var(--muted); font-size: .94rem; }
+    form { margin-top: 20px; }
+    fieldset { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+    legend, label { font-size: .88rem; font-weight: 650; margin-bottom: 7px; }
+    .operations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 4px; border-radius: 12px; background: var(--paper); }
+    .operations label { margin: 0; position: relative; cursor: pointer; }
+    .operations input { position: absolute; opacity: 0; inset: 0; width: 100%; margin: 0; cursor: pointer; }
+    .operations span { display: block; padding: 9px 4px; border: 1px solid transparent; border-radius: 8px; text-align: center; }
+    .operations input:checked + span { background: white; color: var(--green); border-color: var(--line); }
+    .operations input:focus-visible + span { outline: 2px solid var(--green); }
+    .operands { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .operands label, .cohort { display: grid; gap: 6px; margin-bottom: 14px; }
+    .operands input, select { min-width: 0; width: 100%; border: 1px solid #aebfb4; border-radius: 8px; background: white; color: var(--ink); padding: 9px 10px; font: inherit; }
+    button { font: inherit; font-weight: 650; min-height: 42px; border-radius: 8px; border: 1px solid var(--green); padding: 8px 14px; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .primary { background: var(--green); color: white; width: 100%; }
+    .secondary { background: white; color: var(--green); }
+    .result { display: grid; gap: 5px; margin-top: 16px; background: var(--paper); padding: 14px 16px; border-radius: 10px; }
+    .result output { font-size: 1.6rem; overflow-wrap: anywhere; font-weight: 700; }
+    .check-list { list-style: none; padding: 0; margin: 14px 0 18px; }
+    .check-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .check-list strong { font-size: .94rem; }
+    .check-list span { font-size: .87rem; color: var(--muted); }
+    [data-state="ok"] { color: var(--green) !important; }
+    [data-state="error"] { color: #9a3425 !important; }
+    #health[data-state="ok"] { color: #addec7 !important; }
+    #health[data-state="error"] { color: #ffc3b3 !important; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; }
+    a { color: var(--green); font-size: .9rem; text-underline-offset: 3px; }
+    code { font-size: .89em; overflow-wrap: anywhere; }
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; }
+      header .shell { align-items: flex-start; flex-direction: column; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <div>
+        <span class="context">Taller 6 · Sprint Review</span>
+        <h1>Calculadora</h1>
+        <p>Prueba las operaciones y comprueba la liberación de multiplicación.</p>
+      </div>
+      <span id="health" role="status">Consultando servicio…</span>
+    </div>
+  </header>
+  <main class="shell">
+    <article aria-labelledby="calculator-title">
+      <h2 id="calculator-title">Operaciones</h2>
+      <form id="calculator">
+        <fieldset>
+          <legend>Operación</legend>
+          <div class="operations">
+            <label><input type="radio" name="operation" value="add" checked><span>Sumar</span></label>
+            <label><input type="radio" name="operation" value="subtract"><span>Restar</span></label>
+            <label><input type="radio" name="operation" value="multiply"><span>Multiplicar</span></label>
+          </div>
+        </fieldset>
+        <div class="operands">
+          <label for="a">Primer número<input id="a" name="a" type="number" step="1" min="-9999999" max="9999999" value="2" required></label>
+          <label for="b">Segundo número<input id="b" name="b" type="number" step="1" min="-9999999" max="9999999" value="3" required></label>
+        </div>
+        <div id="cohort-field" hidden>
+          <label class="cohort" for="cohort">Usuario de prueba
+            <select id="cohort" name="cohort">
+              <option value="taller6-interno">Interno</option>
+              <option value="taller6-control">Control</option>
+            </select>
+          </label>
+        </div>
+        <button class="primary" type="submit">Calcular</button>
+      </form>
+      <div class="result">
+        <span class="muted">Resultado</span>
+        <output id="result" form="calculator" for="a b" aria-live="polite">—</output>
+        <span id="request-status" class="muted"></span>
+      </div>
+    </article>
+    <article aria-labelledby="release-title">
+      <h2 id="release-title">Liberación controlada</h2>
+      <p class="muted">Compara una multiplicación de 6 × 7 para ambos identificadores. Después de guardar cambios en ConfigCat, vuelve a comprobar los resultados.</p>
+      <ul class="check-list" aria-live="polite">
+        <li><strong>Interno</strong><span id="internal">Pendiente</span></li>
+        <li><strong>Control</strong><span id="control">Pendiente</span></li>
+      </ul>
+      <div class="actions">
+        <button class="secondary" id="check" type="button">Comprobar acceso</button>
+        <a href="https://app.configcat.com/" target="_blank" rel="noopener noreferrer">Abrir ConfigCat</a>
+      </div>
+    </article>
+  </main>
+  <script>
+    const form = document.querySelector("#calculator");
+    const calculate = form.querySelector("button");
+    const check = document.querySelector("#check");
+    const result = document.querySelector("#result");
+    const requestStatus = document.querySelector("#request-status");
+    const health = document.querySelector("#health");
+    const cohortField = document.querySelector("#cohort-field");
+
+    async function get(path, params = {}) {
+      const query = new URLSearchParams(params);
+      const response = await fetch(query.size ? `${path}?${query}` : path);
+      return { status: response.status, data: await response.json() };
+    }
+
+    form.addEventListener("change", () => {
+      cohortField.hidden = form.elements.operation.value !== "multiply";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const values = new FormData(form);
+      const operation = values.get("operation");
+      const params = { a: Number(values.get("a")), b: Number(values.get("b")) };
+      if (operation === "multiply") params.demo_id = values.get("cohort");
+      calculate.disabled = true;
+      result.textContent = "Calculando…";
+      requestStatus.textContent = "";
+      try {
+        const { status, data } = await get(`/${operation}`, params);
+        result.textContent = status === 200 ? data.result :
+          status === 404 && operation === "multiply" ? "Acceso desactivado" : "No se pudo calcular";
+        requestStatus.textContent = `HTTP ${status}`;
+      } catch {
+        result.textContent = "Error de conexión";
+      } finally {
+        calculate.disabled = false;
+      }
+    });
+
+    async function checkCohort(target, demoId) {
+      target.textContent = "Consultando…";
+      target.dataset.state = "";
+      try {
+        const { status, data } = await get("/multiply", { a: 6, b: 7, demo_id: demoId });
+        if (status === 200) {
+          target.textContent = `ON · HTTP 200 · Resultado ${data.result}`;
+          target.dataset.state = "ok";
+        } else if (status === 404) {
+          target.textContent = "OFF · HTTP 404";
+        } else {
+          target.textContent = `Error · HTTP ${status}`;
+          target.dataset.state = "error";
+        }
+      } catch {
+        target.textContent = "Error de conexión";
+        target.dataset.state = "error";
+      }
+    }
+
+    async function checkHealth() {
+      try {
+        const { status } = await get("/health");
+        health.textContent = status === 200 ? "Servicio activo · HTTP 200" : `Servicio · HTTP ${status}`;
+        health.dataset.state = status === 200 ? "ok" : "error";
+      } catch {
+        health.textContent = "Servicio no disponible";
+        health.dataset.state = "error";
+      }
+    }
+
+    check.addEventListener("click", async () => {
+      check.disabled = true;
+      await Promise.all([
+        checkHealth(),
+        checkCohort(document.querySelector("#internal"), "taller6-interno"),
+        checkCohort(document.querySelector("#control"), "taller6-control"),
+      ]);
+      check.disabled = false;
+    });
+
+    checkHealth();
+  </script>
+</body>
+</html>
