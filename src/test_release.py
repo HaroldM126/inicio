@@ -6,10 +6,11 @@ from wsgiref.validate import validator
 from web import application, calculator_app
 
 
-def request(app, path, query="", method="GET"):
+def request(app, path, query="", method="GET", accept="application/json"):
     environ = {}
     setup_testing_defaults(environ)
     environ.update(PATH_INFO=path, QUERY_STRING=query, REQUEST_METHOD=method)
+    environ["HTTP_ACCEPT"] = accept
     responses = []
 
     def start_response(status, headers, exc_info=None):
@@ -17,14 +18,26 @@ def request(app, path, query="", method="GET"):
 
     response = validator(app)(environ, start_response)
     try:
-        data = json.loads(b"".join(response))
+        body = b"".join(response)
     finally:
         response.close()
     status, headers = responses[0]
+    data = json.loads(body) if headers["Content-Type"] == "application/json" else body
     return int(status.split()[0]), headers, data
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_demo_page_and_json_root(self):
+        for path, accept in (("/", "text/html"), ("/demo", "application/json")):
+            with self.subTest(path=path):
+                status, headers, body = request(application, path, accept=accept)
+                self.assertEqual(status, 200)
+                self.assertEqual(headers["Content-Type"], "text/html; charset=utf-8")
+                self.assertIn(b'id="calculator"', body)
+        status, headers, data = request(application, "/")
+        self.assertEqual((status, data["service"]), (200, "calculator"))
+        self.assertEqual(headers["Vary"], "Accept")
+
     def test_public_routes_work_with_flag_off(self):
         for path, query, expected in (
             ("/health", "", {"status": "ok"}),

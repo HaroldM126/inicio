@@ -4,6 +4,7 @@ import atexit
 import json
 import logging
 import os
+from pathlib import Path
 from urllib.parse import parse_qs
 
 from main import calculator
@@ -11,6 +12,7 @@ from main import calculator
 FLAG_KEY = "calculatorMultiply"
 LOGGER = logging.getLogger("gunicorn.error")
 CALCULATOR = calculator()
+DEMO_HTML = Path(__file__).with_name("demo.html").read_bytes()
 
 
 def configcat_evaluator():
@@ -67,17 +69,23 @@ def calculator_app(is_multiplication_enabled):
         return "200 OK", {"result": operations[path](a, b)}
 
     def app(environ, start_response):
-        status, data = handle(
-            environ["REQUEST_METHOD"],
-            environ["PATH_INFO"],
-            environ["QUERY_STRING"],
-        )
-        body = json.dumps(data).encode("utf-8")
+        method = environ["REQUEST_METHOD"]
+        path = environ["PATH_INFO"]
+        if method == "GET" and (
+            path == "/demo" or (path == "/" and "text/html" in environ.get("HTTP_ACCEPT", ""))
+        ):
+            status, body, content_type = "200 OK", DEMO_HTML, "text/html; charset=utf-8"
+        else:
+            status, data = handle(method, path, environ["QUERY_STRING"])
+            body = json.dumps(data).encode("utf-8")
+            content_type = "application/json"
         headers = [
-            ("Content-Type", "application/json"),
+            ("Content-Type", content_type),
             ("Content-Length", str(len(body))),
             ("Cache-Control", "no-store"),
         ]
+        if path == "/":
+            headers.append(("Vary", "Accept"))
         if status.startswith("405"):
             headers.append(("Allow", "GET"))
         start_response(status, headers)
