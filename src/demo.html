@@ -56,11 +56,30 @@
     #health[data-state="ok"] { color: #addec7 !important; }
     #health[data-state="error"] { color: #ffc3b3 !important; }
     .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; }
+    .rollout { grid-column: 1 / -1; }
+    .rollout-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; }
+    .rollout-top p { max-width: 66ch; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+    .comparison section { background: var(--paper); border-radius: 10px; padding: 15px 16px; }
+    .comparison h3 { font-size: .9rem; margin: 0 0 8px; }
+    .comparison p { font-size: .9rem; }
+    meter:not([hidden]) { display: block; }
+    meter { width: 100%; height: 16px; margin: 8px 0; accent-color: var(--green); }
+    meter::-webkit-meter-bar { background: #d7e3db; border: 0; }
+    meter::-webkit-meter-optimum-value { background: var(--green); }
+    meter::-moz-meter-bar { background: var(--green); }
+    .rollout details { margin-top: 15px; }
+    .rollout summary { cursor: pointer; color: var(--green); font-weight: 650; }
+    .results-table { margin-top: 9px; width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+    .results-table th, .results-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    .rollout-steps { display: grid; gap: 5px; padding-left: 20px; margin: 10px 0 0; }
+    .rollout #sample-status { margin-top: 10px; }
     a { color: var(--green); font-size: .9rem; text-underline-offset: 3px; }
     code { font-size: .89em; overflow-wrap: anywhere; }
     @media (max-width: 720px) {
       main { grid-template-columns: 1fr; }
       header .shell { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .comparison { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -118,6 +137,43 @@
         <button class="secondary" id="check" type="button">Comprobar acceso</button>
         <a href="https://app.configcat.com/" target="_blank" rel="noopener noreferrer">Abrir ConfigCat</a>
       </div>
+    </article>
+    <article class="rollout" aria-labelledby="rollout-title">
+      <div class="rollout-top">
+        <div>
+          <h2 id="rollout-title">Liberación por porcentaje</h2>
+          <p class="muted">Prueba 30 identificadores fijos con la operación 6 × 7. La muestra excluye al usuario interno y al de control para observar el reparto que se aplica a los demás.</p>
+        </div>
+        <button class="secondary" id="check-sample" type="button">Probar 30 usuarios</button>
+      </div>
+      <div class="comparison">
+        <section aria-labelledby="target-title">
+          <h3 id="target-title">Objetivo de la demostración</h3>
+          <meter min="0" max="100" value="20" aria-label="Porcentaje objetivo con acceso">20 %</meter>
+          <p><strong>20 % ON</strong> · 80 % OFF</p>
+        </section>
+        <section aria-labelledby="sample-title">
+          <h3 id="sample-title">Reparto observado</h3>
+          <meter id="sample-meter" min="0" max="100" value="0" aria-label="Porcentaje observado con acceso" hidden></meter>
+          <p id="sample-summary">Ejecuta la prueba para ver el resultado.</p>
+        </section>
+      </div>
+      <p class="muted" id="sample-status" role="status">ConfigCat conserva la asignación de cada identificador mientras la configuración sea la misma. Una muestra pequeña puede diferir del 20 %.</p>
+      <details id="sample-details" hidden>
+        <summary>Ver respuestas por identificador</summary>
+        <table class="results-table">
+          <thead><tr><th scope="col">Identificador</th><th scope="col">Respuesta</th></tr></thead>
+          <tbody id="sample-rows"></tbody>
+        </table>
+      </details>
+      <details>
+        <summary>Cómo activar el 20 % y comprobar el rollback</summary>
+        <ol class="rollout-steps muted">
+          <li>En <a href="https://app.configcat.com/" target="_blank" rel="noopener noreferrer">ConfigCat</a>, abre <code>calculatorMultiply</code> en el entorno conectado a Render.</li>
+          <li>Usa <strong>+ %</strong> debajo de las reglas. Reparte por <code>Identifier</code>: 20 % ON y 80 % OFF. Guarda y ejecuta la muestra cuando el cambio se refleje.</li>
+          <li>Para revertir, quita las opciones porcentuales y cualquier regla interna de activación. Guarda con el valor predeterminado en OFF y repite la prueba. Todos los identificadores de la muestra deben devolver 404.</li>
+        </ol>
+      </details>
     </article>
   </main>
   <script>
@@ -199,6 +255,64 @@
         checkCohort(document.querySelector("#control"), "taller6-control"),
       ]);
       check.disabled = false;
+    });
+
+    const checkSample = document.querySelector("#check-sample");
+    const sampleSummary = document.querySelector("#sample-summary");
+    const sampleMeter = document.querySelector("#sample-meter");
+    const sampleStatus = document.querySelector("#sample-status");
+    const sampleRows = document.querySelector("#sample-rows");
+    const sampleDetails = document.querySelector("#sample-details");
+    const sampleIds = Array.from({ length: 30 }, (_, index) =>
+      `taller6-porcentaje-${String(index + 1).padStart(2, "0")}`
+    );
+
+    async function runSampleRequest(id) {
+      try {
+        const { status, data } = await get("/multiply", { a: 6, b: 7, demo_id: id });
+        if (status === 200 && data.result === 42) return { id, state: "on", label: "ON · HTTP 200 · 42" };
+        if (status === 404) return { id, state: "off", label: "OFF · HTTP 404" };
+        return { id, state: "error", label: `Respuesta inesperada · HTTP ${status}` };
+      } catch {
+        return { id, state: "error", label: "Error de conexión" };
+      }
+    }
+
+    checkSample.addEventListener("click", async () => {
+      checkSample.disabled = true;
+      sampleMeter.hidden = true;
+      sampleDetails.hidden = true;
+      sampleSummary.textContent = "Consultando Render…";
+      sampleStatus.textContent = `0 de ${sampleIds.length} respuestas`;
+
+      const results = [];
+      for (let i = 0; i < sampleIds.length; i += 5) {
+        results.push(...await Promise.all(sampleIds.slice(i, i + 5).map(runSampleRequest)));
+        sampleStatus.textContent = `${results.length} de ${sampleIds.length} respuestas`;
+      }
+
+      const on = results.filter(result => result.state === "on").length;
+      const off = results.filter(result => result.state === "off").length;
+      const errors = results.length - on - off;
+      const valid = on + off;
+      sampleSummary.textContent = `${on} ON · ${off} OFF · ${errors} con error`;
+      if (valid) {
+        const percentage = 100 * on / valid;
+        sampleMeter.value = percentage;
+        sampleMeter.hidden = false;
+        sampleSummary.textContent += ` · ${percentage.toLocaleString("es", { maximumFractionDigits: 1 })} % ON entre respuestas válidas`;
+      }
+      sampleStatus.textContent = "El porcentaje observado corresponde a esta muestra. Las respuestas con error se muestran aparte.";
+      sampleRows.replaceChildren(...results.map(({ id, state, label }) => {
+        const row = document.createElement("tr");
+        row.insertCell().textContent = id;
+        const cell = row.insertCell();
+        cell.textContent = label;
+        cell.dataset.state = state === "on" ? "ok" : state;
+        return row;
+      }));
+      sampleDetails.hidden = false;
+      checkSample.disabled = false;
     });
 
     checkHealth();

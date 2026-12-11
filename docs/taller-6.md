@@ -54,6 +54,12 @@ Completar en Miro las columnas de aciertos, fricciones, interrupciones y accione
 3. Si pasan las pruebas internas, la propuesta para el ejercicio es habilitar al 20 % de los identificadores de demo mediante una regla porcentual, conservando la regla interna. Usar identificadores ficticios estables y probar una muestra de ambas variantes. El 20 % es una asignación esperada sobre un conjunto amplio.
 4. Durante 24–48 horas, registrar a la activación, a las 24 h y al cierre el estado de `/health`, los 5xx en `/multiply` y los usos exitosos. Los logs de Render incluyen ruta y estado HTTP. Propuesta para avanzar al 100 %: al menos diez multiplicaciones exitosas verificadas, cero 5xx atribuibles a la función y respuesta correcta en todas las comprobaciones de control. Si falta muestra, mantener la etapa. Si hay un 5xx atribuible, un cálculo errado o acceso fuera de la cohorte, apagar el toggle y quitar las reglas de activación. Volver a comprobar 404 en multiplicación y 200 en salud.
 
+### Cómo mostrar el reparto porcentual en Render
+
+1. En el entorno de ConfigCat conectado a Render, añade las opciones de porcentaje de `calculatorMultiply` por `Identifier` y guarda 20 % ON y 80 % OFF.
+2. En la [vista de la calculadora](https://inicio-calculator.onrender.com/), abre **Liberación por porcentaje → Probar 30 usuarios**. Guarda una captura del 20/80 configurado y otra de la muestra con sus respuestas HTTP. El 20 % es el objetivo. La vista calcula el porcentaje observado entre las respuestas válidas y cuenta los errores por separado.
+3. Para documentar el rollback, quita las opciones porcentuales y las reglas internas de activación en ConfigCat, y deja el valor predeterminado en OFF. Ejecuta la misma muestra otra vez. La evidencia esperada es 0 ON, 30 OFF y 0 errores.
+
 | Etapa | Hora y responsable | Evidencia y métricas | Decisión |
 |---|---|---|---|
 | Interna | Pendiente | Pendiente | Pendiente |
